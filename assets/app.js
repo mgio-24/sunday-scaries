@@ -23,6 +23,213 @@
   const mark = t => `<i class="mark" style="--tc:${COL[t]}" aria-hidden="true"></i>`;
   const team = t => `<span class="team">${mark(t)}<span>${nm(t)}</span></span>`;
 
+
+  // ---------- clinching scenarios ----------
+  // Works out every way the rest of the regular season can go from the standings, then sorts each team into
+  // in / out / points-tiebreak per result. Ties on record go to total points, the same rule ESPN seeds by.
+  (function clinching() {
+    const box = $('clinch-paths');
+    if (!box) return;
+    const SHORT = { 1: 'I Be Tuten', 3: 'Brown and Downs', 4: 'BIG MON', 5: 'Dingle', 6: '119 MPH', 7: 'Nabers', 8: 'National Freak League', 9: 'Brian Griffin Team', 10: 'Bigdong', 11: 'Derek Miller', 12: 'Fun', 13: 'Fibbers' };
+    const sn = t => esc(SHORT[t] || T[t].name);
+    const ids = Object.keys(S).sort((a, b) => a - b), n = ids.length, ix = {};
+    ids.forEach((t, i) => { ix[t] = i; });
+    const P = M.playoffTeams, REG = M.regWeeks;
+    const base = ids.map(t => S[t].W + 0.5 * S[t].T), pf = ids.map(t => S[t].PF);
+    const games = [], openWeeks = [];
+    let mw = null, inProgress = false;
+
+    if (D.matchups.length && D.matchups[0].w > L) {
+      mw = D.matchups[0].w;
+      D.matchups.forEach(m => {
+        const h = ix[m.home.t], a = ix[m.away.t];
+        if (m.live) { pf[h] += m.home.projFinal; pf[a] += m.away.projFinal; inProgress = true; }
+        const lead = m.home.live >= m.away.live ? m.home : m.away, trail = lead === m.home ? m.away : m.home;
+        const decided = m.live && lead.live > trail.live && trail.live + 2 * trail.remaining < lead.live;
+        if (decided) base[ix[lead.t]] += 1;
+        else games.push({ w: mw, h, a });
+      });
+    }
+    const known = {};
+    (D.remaining || []).forEach(([w, h, a]) => { (known[w] = known[w] || []).push([h, a]); });
+    for (let w = (mw || L) + 1; w <= REG; w++) {
+      if (known[w]) known[w].forEach(([h, a]) => games.push({ w, h: ix[h], a: ix[a] }));
+      else openWeeks.push(w);
+    }
+
+    const combos = [];
+    for (let m = 0; m < (1 << n); m++) { let c = 0, x = m; while (x) { c += x & 1; x >>= 1; } if (c === n / 2) combos.push(m); }
+    const G = games.length, OW = openWeeks.length, NL = G + OW * n;
+    const total = Math.pow(2, G) * Math.pow(combos.length, OW);
+    const sub = $('clinch-sub'), note = $('clinch-note');
+    if (!G && !OW) {
+      sub.textContent = 'The regular season is over. Seeds are set.';
+      box.innerHTML = ''; $('paths-title').hidden = true;
+    }
+    if (total > 250000) {
+      sub.textContent = `Clinching scenarios show up once two weeks are left. Week ${REG} is the last week of the regular season.`;
+      $('paths-title').hidden = true; $('clinch-status').innerHTML = ''; note.textContent = '';
+      return;
+    }
+
+    const each = cb => {
+      const w = new Float64Array(n), lit = new Uint8Array(NL), gN = Math.pow(2, G);
+      for (let s = 0; s < total; s++) {
+        let r = s;
+        for (let i = 0; i < n; i++) w[i] = base[i];
+        const gm = r % gN; r = Math.floor(r / gN);
+        for (let k = 0; k < G; k++) { const away = (gm >> k) & 1; lit[k] = away ? 0 : 1; w[away ? games[k].a : games[k].h] += 1; }
+        for (let o = 0; o < OW; o++) {
+          const m = combos[r % combos.length]; r = Math.floor(r / combos.length);
+          for (let i = 0; i < n; i++) { const b = (m >> i) & 1; lit[G + o * n + i] = b; if (b) w[i] += 1; }
+        }
+        cb(w, lit);
+      }
+    };
+    // 0 sure in, 1 sure out, 2 tied at the cut and ahead on points, 3 tied and behind
+    const cls = (i, w, K) => {
+      let above = 0; const tied = [];
+      for (let j = 0; j < n; j++) if (j !== i) { if (w[j] > w[i]) above++; else if (w[j] === w[i]) tied.push(j); }
+      if (above >= K) return [1, 0];
+      if (above + tied.length < K) return [0, 0];
+      const slots = K - above, grp = tied.concat([i]).sort((a, b) => pf[b] - pf[a]), pos = grp.indexOf(i);
+      return pos < slots ? [2, pf[i] - pf[grp[slots]]] : [3, pf[grp[slots - 1]] - pf[i]];
+    };
+    // each team's own remaining results, earliest first
+    const own = ids.map((t, i) => {
+      const o = [];
+      games.forEach((g, k) => { if (g.h === i || g.a === i) o.push({ li: k, inv: g.a === i, w: g.w, opp: g.h === i ? g.a : g.h }); });
+      openWeeks.forEach((w, oi) => o.push({ li: G + oi * n + i, inv: false, w, opp: null }));
+      return o.sort((a, b) => a.w - b.w);
+    });
+    const Ks = [P, 2, 1];
+    const agg = ids.map((t, i) => Ks.map(() => Array.from({ length: 1 << own[i].length }, () =>
+      ({ c: [0, 0, 0, 0], tw: Infinity, tl: Infinity, mt: new Uint8Array(NL).fill(1), mf: new Uint8Array(NL).fill(1), nt: new Float64Array(NL), tt: new Float64Array(NL), res: [0, 0, 0, 0], rtw: Infinity, rtl: Infinity }))));
+    const cellOf = (i, lit) => own[i].reduce((c, o, j) => c | ((o.inv ? 1 - lit[o.li] : lit[o.li]) << j), 0);
+
+    each((w, lit) => {
+      for (let i = 0; i < n; i++) {
+        const cell = cellOf(i, lit);
+        for (let k = 0; k < Ks.length; k++) {
+          const [c, mg] = cls(i, w, Ks[k]), a = agg[i][k][cell];
+          a.c[c]++;
+          if (c === 2) a.tw = Math.min(a.tw, mg);
+          if (c === 3) a.tl = Math.min(a.tl, mg);
+          for (let l = 0; l < NL; l++) if (lit[l]) { a.tt[l]++; if (c !== 1) a.nt[l]++; }
+          if (c !== 1) for (let l = 0; l < NL; l++) { if (!lit[l]) a.mt[l] = 0; else a.mf[l] = 0; }
+        }
+      }
+    });
+    // what each team needs from everyone else, per cell
+    const ownSet = own.map(o => new Set(o.map(x => x.li)));
+    agg.forEach((byK, i) => byK.forEach(cells => cells.forEach(a => {
+      a.need = []; a.help = [];
+      const live = a.c[0] + a.c[2] + a.c[3], all = live + a.c[1];
+      if (a.c[1] && live) {
+        for (let l = 0; l < NL; l++) if (!ownSet[i].has(l) && (a.mt[l] || a.mf[l])) a.need.push([l, a.mt[l] ? 1 : 0]);
+        if (!a.need.length) {
+          const gaps = [];
+          for (let l = 0; l < NL; l++) {
+            if (ownSet[i].has(l) || !a.tt[l] || a.tt[l] === all) continue;
+            const g = a.nt[l] / a.tt[l] - (live - a.nt[l]) / (all - a.tt[l]);
+            if (Math.abs(g) >= 0.12) gaps.push([l, g > 0 ? 1 : 0, Math.abs(g)]);
+          }
+          a.help = gaps.sort((x, y) => y[2] - x[2]).slice(0, 3);
+        }
+      }
+    })));
+    if (agg.some(byK => byK.some(cells => cells.some(a => a.need.length)))) {
+      each((w, lit) => {
+        for (let i = 0; i < n; i++) {
+          const cell = cellOf(i, lit);
+          for (let k = 0; k < Ks.length; k++) {
+            const a = agg[i][k][cell];
+            if (!a.need.length || !a.need.every(([l, v]) => lit[l] === v)) continue;
+            const [c, mg] = cls(i, w, Ks[k]); a.res[c]++;
+            if (c === 2) a.rtw = Math.min(a.rtw, mg);
+            if (c === 3) a.rtl = Math.min(a.rtl, mg);
+          }
+        }
+      });
+    }
+
+    const sum = (i, k) => agg[i][k].reduce((s, a) => s.map((x, j) => x + a.c[j]), [0, 0, 0, 0]);
+    const state = (i, k) => { const s = sum(i, k), live = s[0] + s[2] + s[3];
+      return !live ? 'out' : (!s[1] && !s[2] && !s[3]) ? 'in' : (!s[1] && !s[3]) ? 'almost' : 'open'; };
+    const wk = w => `Wk ${w}`;
+    const litText = ([l, v]) => {
+      if (l < G) { const g = games[l], win = v ? g.h : g.a, lose = v ? g.a : g.h; return `${sn(ids[win])} beats ${sn(ids[lose])} (${wk(g.w)})`; }
+      const o = Math.floor((l - G) / n), t = ids[(l - G) % n];
+      return `${sn(t)} ${v ? 'wins' : 'loses'} ${wk(openWeeks[o])}`;
+    };
+    const tieTxt = (tw, tl, ahead) => {
+      const m = ahead ? tw : tl, r = Math.round(m);
+      if (m < 2) return 'A tie at the cut goes to total points, and that is dead even right now.';
+      return ahead ? `Any tie at the cut goes to total points, where they lead by ${r}.` : `A tie at the cut goes to total points, where they can trail by ${r}.`;
+    };
+    const cellHTML = a => {
+      const live = a.c[0] + a.c[2] + a.c[3];
+      const tie = a.c[2] || a.c[3] ? tieTxt(a.tw, a.tl, !a.c[3]) : '';
+      if (!live) return `<td class="sc out"><b>Out</b></td>`;
+      if (!a.c[1] && !a.c[2] && !a.c[3]) return `<td class="sc in"><b>In</b></td>`;
+      if (!a.c[1] && !a.c[3]) return `<td class="sc in"><b>In on points</b><span>${tie}</span></td>`;
+      if (!a.c[1]) return `<td class="sc maybe"><b>Points tiebreak</b><span>${tie}</span></td>`;
+      const need = a.need.slice(0, 4).map(litText), more = a.need.length > 4 ? `, plus ${a.need.length - 4} more` : '';
+      if (a.need.length && !a.res[1]) {
+        if (!a.res[2] && !a.res[3]) return `<td class="sc maybe"><b>In if</b><span>${need.join(', ')}${more}.</span></td>`;
+        if (!a.res[3]) return `<td class="sc maybe"><b>In if</b><span>${need.join(', ')}${more}. ${tieTxt(a.rtw, 0, true)}</span></td>`;
+        return `<td class="sc maybe"><b>Long shot</b><span>Needs ${need.join(', ')}${more}, then a points tiebreak. ${tieTxt(0, a.rtl, false)}</span></td>`;
+      }
+      if (a.need.length) return `<td class="sc maybe"><b>Needs help</b><span>Needs ${need.join(', ')}${more}, and more after that.</span></td>`;
+      const help = a.help.map(litText), share = live / (live + a.c[1]);
+      const lead = share >= 0.75 ? ['Likely in', 'In most of the ways the other games can go.'] : share <= 0.25 ? ['Long shot', 'Out in most of the ways the other games can go.'] : ['Needs help', 'No one result settles it.'];
+      return `<td class="sc maybe"><b>${lead[0]}</b><span>${lead[1]}${help.length ? ` Root for ${help.join(', ')}.` : ''}</span></td>`;
+    };
+    const ownLabel = (o, win) => o.opp !== null ? (win ? `Beats ${sn(ids[o.opp])}` : `Loses to ${sn(ids[o.opp])}`) + ` <em>${wk(o.w)}</em>` : `${win ? 'Wins' : 'Loses'} <em>${wk(o.w)}</em>`;
+    const QUESTION = ['Playoff spot', 'First-round bye', 'No. 1 seed'];
+
+    // status list
+    const st = ids.map((t, i) => {
+      const p = state(i, 0), b = state(i, 1), f = state(i, 2);
+      let txt, cls_, grp;
+      if (f === 'in') { txt = 'Clinched the No. 1 seed'; cls_ = 'gold'; grp = 0; }
+      else if (b === 'in') { txt = 'Clinched a first-round bye'; cls_ = 'gold'; grp = 0; }
+      else if (p === 'in') { txt = b === 'out' ? 'Clinched a playoff spot' : 'Clinched, still playing for a bye'; cls_ = 'w'; grp = 1; }
+      else if (p === 'almost') { txt = 'All but clinched'; cls_ = 'w'; grp = 1; }
+      else if (p === 'open') { txt = `Alive, ${pct(O[t].playoffs)} to make it`; cls_ = ''; grp = 2; }
+      else { txt = 'Eliminated'; cls_ = 'l'; grp = 3; }
+      return { t, i, txt, cls_, grp, k: p === 'in' || p === 'almost' ? (b === 'open' ? 1 : f === 'open' ? 2 : null) : p === 'open' ? 0 : null };
+    }).sort((x, y) => x.grp - y.grp || base[y.i] - base[x.i] || pf[y.i] - pf[x.i]);
+    const GROUPS = ['Clinched', 'Clinched', 'Alive', 'Eliminated'];
+    $('clinch-status').innerHTML = st.map((r, j) => `${j === 0 || GROUPS[st[j - 1].grp] !== GROUPS[r.grp] ? `<h3 class="cl-group">${GROUPS[r.grp]}</h3>` : ''}
+      <div class="cl-row">${team(r.t)}<span class="rec">${rec(r.t)}</span><span class="cl-st ${r.cls_}">${r.txt}</span></div>`).join('');
+
+    // paths for every team with something still open
+    const blocks = st.filter(r => r.k !== null).map(r => {
+      const i = r.i, k = r.k, o = own[i], cells = agg[i][k];
+      if (!o.length) return `<article class="path"><header>${team(r.t)}<span class="rec">${rec(r.t)}</span></header><p class="q">${QUESTION[k]}</p>${'<table class="sgrid"><tbody><tr>' + cellHTML(cells[0]) + '</tr></tbody></table>'}</article>`;
+      let body;
+      if (o.length === 1) {
+        body = `<tbody>${[1, 0].map(win => `<tr><th scope="row">${ownLabel(o[0], win)}</th>${cellHTML(cells[win])}</tr>`).join('')}</tbody>`;
+      } else {
+        const head = `<thead><tr><td></td>${[1, 0].map(win => `<th scope="col">${ownLabel(o[1], win)}</th>`).join('')}</tr></thead>`;
+        body = head + `<tbody>${[1, 0].map(w0 => `<tr><th scope="row">${ownLabel(o[0], w0)}</th>${[1, 0].map(w1 => cellHTML(cells[w0 | (w1 << 1)])).join('')}</tr>`).join('')}</tbody>`;
+      }
+      return `<article class="path"><header>${team(r.t)}<span class="rec">${rec(r.t)}</span></header><p class="q">${QUESTION[k]}${k === 0 ? `, ${pct(O[r.t].playoffs)} in our simulation` : ''}</p><div class="table-wrap"><table class="sgrid">${body}</table></div></article>`;
+    });
+    $('paths-title').hidden = !blocks.length;
+    box.innerHTML = blocks.join('') || '<p class="dim">Nothing left to decide. Every playoff spot and seed race is settled.</p>';
+
+    const left = [...new Set(games.map(g => g.w).concat(openWeeks))].sort((a, b) => a - b);
+    if (left.length) sub.textContent = `Every way ${left.length > 1 ? `Weeks ${left.join(' and ')}` : `Week ${left[0]}`} can go, worked out from the standings. Top ${P} make it and the top 2 get a bye. Ties on record go to total points, same as ESPN.`;
+    note.textContent = [
+      inProgress ? 'Total points use projected finals for games still being played. A game counts as decided once the trailing team could not catch up even doubling its remaining projection.' : '',
+      OW ? `Week ${openWeeks.join(', ')} matchups load with the next update, so every result that week is treated as open. In and Out still hold either way.` : '',
+      'A points tiebreak can still flip on that week’s scores.'
+    ].filter(Boolean).join(' ');
+    D.clinch = { locked: st.filter(r => r.grp < 2).length, alive: st.filter(r => r.grp === 2).length, out: st.filter(r => r.grp === 3).length };
+  })();
+
   // ---------- cover ----------
   const shownWeek = M.phase === 'final' ? L : (MW || L);
   const phaseWord = { preview: 'preview', live: 'in progress', final: 'is final', update: 'update' }[M.phase] || '';
@@ -37,6 +244,7 @@
   const items = [
     ['#rankings', 'Power rankings', `${T[top].name} on top after Week ${L}`],
     ['#slate', 'This week', closest ? `Closest call: ${T[closest.home.t].name} vs ${T[closest.away.t].name}` : 'No games this week'],
+    ...(D.clinch ? [['#clinch', 'Clinching scenarios', `${D.clinch.locked} clinched, ${D.clinch.alive} alive, ${D.clinch.out} out`]] : []),
     ['#race', 'Points race', `${T[raceLeader].name} leads with ${Math.round(S[raceLeader].PF)}`],
     ['#awards', 'Awards', D.records?.highScore ? `Season high is ${f1(D.records.highScore.pts)}, by ${T[D.records.highScore.t].name}` : 'The best and worst so far'],
     ['#managers', 'Manager report', `Flag on ${T[mgr[0]].name}`],

@@ -115,6 +115,34 @@ main { padding: 0 var(--s4) var(--s9) }
 .fx-note { font: italic 400 1rem/1.45 var(--serif); color: var(--paper) }
 @media (max-width: 52rem) { .slate { grid-template-columns: minmax(0, 1fr) } }
 
+/* ---------- clinching scenarios ---------- */
+.cl-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s7); grid-auto-flow: row dense }
+.cl-group { grid-column: 1 / -1; font: italic 500 1.15rem/1 var(--serif); color: var(--dim); padding: var(--s5) 0 var(--s2) }
+.cl-group:first-child { padding-top: 0 }
+.cl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s1) var(--s4); align-items: baseline; padding: var(--s3) 0; border-bottom: 1px solid var(--hair) }
+.cl-row .team { font: 500 1.15rem/1.2 var(--serif) }
+.cl-row .rec { font: 500 1.15rem/1 var(--serif); font-variant-numeric: tabular-nums lining-nums; color: var(--dim) }
+.cl-st { grid-column: 1 / -1; font-size: .8125rem; color: var(--paper) }
+.cl-st.gold { color: var(--gold) }
+.paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s7) }
+.path { display: grid; gap: var(--s3); padding: var(--s5) 0; border-bottom: 1px solid var(--hair); align-content: start; min-width: 0 }
+.path header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--s4) }
+.path header .team { font: 500 1.35rem/1.15 var(--serif) }
+.path header .rec { font: 500 1.35rem/1 var(--serif); font-variant-numeric: tabular-nums lining-nums; color: var(--dim) }
+.path .q { font-size: .8125rem; color: var(--dim) }
+table.sgrid { table-layout: fixed; font-size: .875rem }
+.sgrid th, .sgrid td { white-space: normal; text-align: left; vertical-align: top; padding: var(--s3) var(--s3) var(--s3) 0; position: static; background: none }
+.sgrid thead th { font-size: .75rem; color: var(--faint) }
+.sgrid thead td { border-bottom-color: var(--hair-2) }
+.sgrid tbody th { width: 34%; font-size: .8125rem; font-weight: 500; color: var(--dim); padding-right: var(--s4) }
+.sgrid em { font-style: normal; color: var(--faint); white-space: nowrap }
+.sgrid tbody tr:hover td { background: none }
+.sgrid tbody tr:last-child th, .sgrid tbody tr:last-child td { border-bottom: 0 }
+.sc b { display: block; font: 500 1.1rem/1.2 var(--serif) }
+.sc span { display: block; margin-top: 2px; font-size: .8125rem; line-height: 1.45; color: var(--dim) }
+.sc.in b { color: var(--sage) } .sc.out b { color: var(--red) } .sc.maybe b { color: var(--paper) }
+@media (max-width: 52rem) { .cl-list, .paths { grid-template-columns: minmax(0, 1fr) } }
+
 /* ---------- ladder (power rankings) ---------- */
 .ladder { list-style: none; margin: 0; padding: 0 }
 .rung { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 11rem; gap: var(--s2) var(--s6); padding: var(--s6) 0; border-bottom: 1px solid var(--hair);
