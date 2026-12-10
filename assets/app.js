@@ -269,7 +269,7 @@
 
   // ---------- power rankings ----------
   const blurbs = (N.rankBlurbs || {})[L] || {};
-  $('rank-sub').textContent = `Ranked on recent form. Complaints go to the commissioner (lol).`;
+  $('rank-sub').textContent = '';
   const maxPts = Math.max(...Object.values(S).flatMap(x => x.weekly.map(w => w.pts)));
   $('ladder').innerHTML = D.rankings.map((r, i) => {
     const t = String(r.id), s = S[t];
@@ -365,7 +365,7 @@
   const pl = p => `${esc(p.name)} <span class="dim" style="font-family:var(--sans);font-size:.8125rem">${esc(p.pos)}, ${nm(p.t)}</span>`;
   const vs = g => `${nm(g.winner)} over ${nm(g.loser)}, ${f1(g.wpts)} to ${f1(g.lpts)}`;
   if (A && A.week) {
-    $('awards-title').textContent = `Week ${A.week} awards`;
+    $('aw-title').textContent = `Week ${A.week} awards`;
     $('aw').innerHTML = [
       honor(0, 'High score', f1(A.high.pts), team(A.high.t)),
       honor(1, 'Low score', f1(A.low.pts), team(A.low.t)),

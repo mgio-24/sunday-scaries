@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Public+Sans:ital,wght@0,300..800;1,400&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=1796864655">
-<link rel="stylesheet" href="assets/shell.css?v=1796864655">
+<link rel="stylesheet" href="assets/style.css?v=1796870157">
+<link rel="stylesheet" href="assets/shell.css?v=1796870157">
 </head>
 <body>
 <a class="skip" href="#view">Skip to the page</a>
@@ -91,10 +91,19 @@
 
   <section id="awards" class="block view" aria-labelledby="awards-title">
     <header class="block-head"><h2 id="awards-title">Awards</h2><p></p></header>
-    <dl class="honors" id="aw"></dl>
-    <div class="two-col">
-      <div><h3 class="sub-title">Hall of fame</h3><dl class="honors compact" id="fame"></dl></div>
-      <div><h3 class="sub-title">Hall of shame</h3><dl class="honors compact shame" id="shame"></dl></div>
+    <section class="panel trophy" aria-labelledby="aw-title">
+      <header><h3 id="aw-title">This week</h3><small>Best and worst of the week</small></header>
+      <dl class="honors" id="aw"></dl>
+    </section>
+    <div class="trophies">
+      <section class="panel trophy" aria-labelledby="fame-title">
+        <header><h3 id="fame-title">Hall of fame</h3><small>Best of the season</small></header>
+        <dl class="honors compact" id="fame"></dl>
+      </section>
+      <section class="panel trophy" aria-labelledby="shame-title">
+        <header><h3 id="shame-title">Hall of shame</h3><small>Worst of the season</small></header>
+        <dl class="honors compact shame" id="shame"></dl>
+      </section>
     </div>
   </section>
 
@@ -128,13 +137,13 @@
     <p><b>Power rankings:</b> record comes first. A hot team can pass a team one win ahead.</p>
     <p><b>Playoff odds:</b> we play out the rest of the season 10,000 times.</p>
     <p><b>Seeding:</b> the top six get in, the top two get a week off, and total points break ties.</p>
-    <p>Built and run by the commissioner, which is me. Disputes go to the commissioner. I will not be taking questions.</p>
+    <p>I'm Matt: owner of I Be Tuten, commissioner of this league, and the guy who built this site. Disputes go to me. I will not be taking questions.</p>
   </footer>
 </main>
 <div class="drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="dr-name" hidden></div>
 
-<script src="data.js?v=1796864655"></script>
-<script src="assets/app.js?v=1796864655"></script>
-<script src="assets/shell.js?v=1796864655"></script>
+<script src="data.js?v=1796870157"></script>
+<script src="assets/app.js?v=1796870157"></script>
+<script src="assets/shell.js?v=1796870157"></script>
 </body>
 </html>

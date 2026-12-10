@@ -48,7 +48,7 @@
   Object.keys(T).sort((a, b) => T[a].name.localeCompare(T[b].name)).forEach(t => sel.add(new Option(T[t].name, t)));
   sel.value = mine;
   function paintMine() {
-    $$('.mine').forEach(el => el.classList.remove('mine'));
+    $$('.mine').filter(el => !el.closest('#now')).forEach(el => el.classList.remove('mine'));
     if (!mine) return;
     $$(`main [data-team="${mine}"]`).forEach(el => { const row = el.closest('tr, .brow, .cl-row, .fixture, .slot, .path, .seedline'); if (row) row.classList.add('mine'); });
     $$(`[data-rung="${mine}"]`).forEach(el => el.classList.add('mine'));

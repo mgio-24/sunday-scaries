@@ -318,3 +318,14 @@ td:first-child .two small { padding-left: 1.55rem; }
 /* overview and team panel: long names wrap to a second line instead of being cut off */
 :where(#now, .drawer) .who > span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
 #now .ov-row, #now .ov-line { padding-block: var(--s1); }
+
+/* ---------- awards: three clearly separate cards, one heading style ---------- */
+#awards .trophy { padding: var(--s5); margin-top: var(--s5); }
+.trophies { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--s5); align-items: start; }
+.trophy > header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--s1) var(--s3); padding-bottom: var(--s3); border-bottom: 1px solid var(--hair-2); }
+.trophy h3 { font: 500 1.6rem/1.2 var(--serif); margin: 0; }
+.trophy > header small { color: var(--faint); font-size: .8125rem; }
+.trophy .honors.compact .honor:last-child { border-bottom: 0; padding-bottom: 0; }
+.trophy .honors:not(.compact) .honor:nth-last-child(-n+2) { border-bottom: 0; padding-bottom: 0; }
+@media (max-width: 48rem) { .trophy .honors:not(.compact) .honor:nth-last-child(2) { border-bottom: 1px solid var(--hair); padding-bottom: var(--s5); } }
+@media (max-width: 34rem) { #awards .trophy { padding: var(--s4); } }
