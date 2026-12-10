@@ -23,6 +23,8 @@
   const closeMenu = () => { side.classList.remove('open'); scrim.hidden = true; menu.setAttribute('aria-expanded', 'false'); };
   menu.addEventListener('click', () => { side.classList.add('open'); scrim.hidden = false; menu.setAttribute('aria-expanded', 'true'); });
   scrim.addEventListener('click', closeMenu);
+  // tapping the page you are already on fires no hashchange, so close the phone menu on any link tap
+  side.addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
   function show() {
     const id = location.hash.slice(1);
     const view = views.find(v => v.id === id) || $('home');
