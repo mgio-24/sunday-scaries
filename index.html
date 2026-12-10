@@ -14,79 +14,83 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Public+Sans:ital,wght@0,300..800;1,400&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=1796862206">
+<link rel="stylesheet" href="assets/style.css?v=1796864225">
+<link rel="stylesheet" href="assets/shell.css?v=1796864225">
 </head>
 <body>
-<a class="skip" href="#rankings">Skip to the rankings</a>
+<a class="skip" href="#view">Skip to the page</a>
 
-<header class="nav">
-  <div class="nav-in">
-    <a class="wordmark" href="#top">Sunday <em>Scaries</em></a>
-    <nav aria-label="Sections">
-      <a href="#rankings">Rankings</a>
-      <a href="#slate">This week</a>
-      <a href="#clinch">Clinching</a>
-      <a href="#race">Points race</a>
-      <a href="#standings">Standings</a>
-      <a href="#awards">Awards</a>
-      <a href="#managers">Managers</a>
-      <a href="#playoffs">Playoffs</a>
-      <a href="#players">Players</a>
-    </nav>
-  </div>
+<header class="topbar">
+  <button type="button" id="menu" aria-controls="side" aria-expanded="false" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="wordmark" href="#home">Sunday Scaries</a>
 </header>
+<aside class="side" id="side">
+  <a class="wordmark" href="#home">Sunday Scaries</a>
+  <label class="pick"><span>My team</span><select id="myteam"><option value="">Pick your team</option></select></label>
+  <nav aria-label="Sections">
+    <a href="#home" data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></a>
+    <details class="grp" open><summary>Game day</summary><a href="#slate" data-view="slate"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>This week</span></a><a href="#clinch" data-view="clinch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-3 4 3 4H5"/></svg><span>Clinching</span><span class="badge" id="b-clinch"></span></a></details>
+    <details class="grp" open><summary>The league</summary><a href="#rankings" data-view="rankings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 20v-7h3v7M11 20V5h3v15M16 20v-10h3v10"/></svg><span>Power rankings</span></a><a href="#standings" data-view="standings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Standings</span></a><a href="#race" data-view="race"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l6-6 4 3 8-9M15 6h6v6"/></svg><span>Points race</span></a><a href="#playoffs" data-view="playoffs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5v6H4M4 19h5v-6M9 8h5v8H9M14 12h6"/></svg><span>Playoffs</span></a></details>
+    <details class="grp" open><summary>Trophy room</summary><a href="#awards" data-view="awards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5c0 3 1.5 4 3 4M16 6h3c0 3-1.5 4-3 4M12 13v4M8 20h8"/></svg><span>Awards</span></a><a href="#managers" data-view="managers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span>Manager report</span></a><a href="#players" data-view="players"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg><span>Players</span></a></details>
+    <a href="#about" data-view="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>About</span></a>
+  </nav>
+  <p class="side-stamp" id="side-stamp"></p>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
 
-<main id="top">
-  <section class="cover" aria-labelledby="cover-title">
-    <div class="cover-main">
-      <p class="issue" id="issue"></p>
-      <h1 id="cover-title">Sunday<br><em>Scaries</em></h1>
-      <p class="dek" id="headline"></p>
-      <p class="stamp" id="stamp"></p>
-    </div>
-    <aside class="contents" aria-labelledby="contents-title">
-      <h2 id="contents-title">In this issue</h2>
-      <ol id="contents"></ol>
-    </aside>
+<main id="view" tabindex="-1">
+  <section class="home view" id="home" aria-labelledby="issue">
+    <header class="home-head"><h1 id="issue">Overview</h1><p class="stamp" id="stamp"></p></header>
+    <p class="dek" id="headline"></p>
+    <div id="now"></div>
+    <ol id="contents" hidden></ol>
   </section>
 
-  <section id="slate" class="block" aria-labelledby="slate-title">
+  <section id="slate" class="block view" aria-labelledby="slate-title">
     <header class="block-head"><h2 id="slate-title">This week</h2><p id="slate-sub"></p></header>
     <div class="slate" id="games"></div>
   </section>
 
-  <section id="clinch" class="block" aria-labelledby="clinch-title">
+  <section id="clinch" class="block view" aria-labelledby="clinch-title">
     <header class="block-head"><h2 id="clinch-title">Clinching scenarios</h2><p id="clinch-sub"></p></header>
-    <div class="cl-list" id="clinch-status"></div>
+    <div class="tabs" role="tablist" aria-label="Clinching views">
+      <button type="button" role="tab" data-tab="status" aria-selected="true">Status</button>
+      <button type="button" role="tab" data-tab="machine" aria-selected="false">Playoff machine</button>
+      <button type="button" role="tab" data-tab="paths" aria-selected="false">All paths</button>
+    </div>
+    <div data-panel="status"><div class="cl-list" id="clinch-status"></div></div>
+    <div data-panel="machine" hidden><div id="machine"></div></div>
+    <div data-panel="paths" hidden>
     <h3 class="sub-title" id="paths-title">Every path still open</h3>
     <div class="paths" id="clinch-paths"></div>
     <p class="fine" id="clinch-note"></p>
+    </div>
   </section>
 
-  <section id="rankings" class="block" aria-labelledby="rank-title">
+  <section id="rankings" class="block view" aria-labelledby="rank-title">
     <header class="block-head"><h2 id="rank-title">Power rankings</h2><p id="rank-sub"></p></header>
     <ol class="ladder" id="ladder"></ol>
   </section>
 
-  <section id="race" class="block" aria-labelledby="race-title">
-    <header class="block-head"><h2 id="race-title">Points race</h2><p>Total points scored, week by week. Pick a team to pull its line out of the pack.</p></header>
+  <section id="race" class="block view" aria-labelledby="race-title">
+    <header class="block-head"><h2 id="race-title">Points race</h2><p>Total points by week. Pick a team and watch it run (or crawl).</p></header>
     <figure class="race" id="racebox">
       <svg id="racesvg" role="img" aria-label="Cumulative points by team"></svg>
       <figcaption class="legend" id="legend"></figcaption>
     </figure>
   </section>
 
-  <section id="standings" class="block" aria-labelledby="stand-title">
-    <header class="block-head"><h2 id="stand-title">Standings</h2><p>All-play is your record if you played every team every week. Luck is the wins you have minus the wins your scores earned. Select a column to sort.</p></header>
+  <section id="standings" class="block view" aria-labelledby="stand-title">
+    <header class="block-head"><h2 id="stand-title">Standings</h2><p></p></header>
     <div class="table-wrap"><table id="stand"></table></div>
     <p class="fine" id="cutnote"></p>
     <h3 class="sub-title">Every week, every score</h3>
     <div class="table-wrap"><table id="heat"></table></div>
-    <p class="fine">Warmer cells are top-six scores that week, cooler cells bottom-six. Stronger tone means further from the middle.</p>
+    <p class="fine">Gold is a top-six score that week, blue-gray is bottom-six.</p>
   </section>
 
-  <section id="awards" class="block" aria-labelledby="awards-title">
-    <header class="block-head"><h2 id="awards-title">Awards</h2><p>The best and worst of the last finished week, then the season so far.</p></header>
+  <section id="awards" class="block view" aria-labelledby="awards-title">
+    <header class="block-head"><h2 id="awards-title">Awards</h2><p></p></header>
     <dl class="honors" id="aw"></dl>
     <div class="two-col">
       <div><h3 class="sub-title">Hall of fame</h3><dl class="honors compact" id="fame"></dl></div>
@@ -94,39 +98,43 @@
     </div>
   </section>
 
-  <section id="managers" class="block" aria-labelledby="mgr-title">
-    <header class="block-head"><h2 id="mgr-title">Manager report</h2><p>Every week we rebuild each team's best possible lineup from its own roster. The gap is points left on the bench. A blown win is a loss that lineup would have won.</p></header>
+  <section id="managers" class="block view" aria-labelledby="mgr-title">
+    <header class="block-head"><h2 id="mgr-title">Manager report</h2><p>Blown win: you lost with the winning lineup on your bench (ouch).</p></header>
     <blockquote class="flag" id="worst"></blockquote>
     <div class="bars" id="benchbars"></div>
   </section>
 
-  <section id="playoffs" class="block" aria-labelledby="po-title">
+  <section id="playoffs" class="block view" aria-labelledby="po-title">
     <header class="block-head"><h2 id="po-title">Playoff picture</h2><p id="po-sub"></p></header>
     <div class="bracket" id="bracket"></div>
     <p class="fine" id="bubble"></p>
     <div class="bars" id="oddsbars"></div>
   </section>
 
-  <section id="players" class="block" aria-labelledby="pl-title">
-    <header class="block-head"><h2 id="pl-title">Players</h2><p>Points scored in a starting lineup. Bench points don't count.</p></header>
+  <section id="players" class="block view" aria-labelledby="pl-title">
+    <header class="block-head"><h2 id="pl-title">Players</h2><p>Starters only. Bench points are just trivia.</p></header>
     <div class="two-col">
       <div><h3 class="sub-title">Top ten starters</h3><div class="table-wrap"><table id="leaders"></table></div></div>
       <div><h3 class="sub-title">Team MVP and biggest letdown</h3><div class="table-wrap"><table id="mvps"></table></div></div>
     </div>
     <h3 class="sub-title">Where each team gets its points</h3>
     <div class="table-wrap"><table id="posrank"></table></div>
-    <p class="fine">League rank by starter points at each position, with the season total beneath.</p>
+    <p class="fine">League rank at each position, with total points below.</p>
   </section>
 
-  <footer id="about" class="about">
+  <footer id="about" class="about view">
     <h2>About this site</h2>
     <p id="foot-upd"></p>
-    <p>Power rankings start with record. Teams with the same record are sorted by a form score: the last three weeks of scoring (35%), the last three weeks of best possible lineups (20%), season all-play (25%) and season points per game (20%). A team can pass someone one win ahead only with a much better form score. They change once a week, after the week is final. Playoff odds come from simulating the rest of the schedule 10,000 times, seeded by record with total points as the tiebreaker. Top six make it, and the top two skip the first round. Clinching scenarios check every possible result left, with the same tiebreaker.</p>
+    <p><b>Power rankings:</b> record comes first. A hot team can pass a team one win ahead.</p>
+    <p><b>Playoff odds:</b> we play out the rest of the season 10,000 times.</p>
+    <p><b>Seeding:</b> the top six get in, the top two get a week off, and total points break ties.</p>
     <p>Built and run by the commissioner, which is me. Disputes go to the commissioner. I will not be taking questions.</p>
   </footer>
 </main>
+<div class="drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="dr-name" hidden></div>
 
-<script src="data.js?v=1796862206"></script>
-<script src="assets/app.js?v=1796862206"></script>
+<script src="data.js?v=1796864225"></script>
+<script src="assets/app.js?v=1796864225"></script>
+<script src="assets/shell.js?v=1796864225"></script>
 </body>
 </html>

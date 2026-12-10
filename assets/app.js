@@ -17,11 +17,11 @@
   const rec = t => `${S[t].W}-${S[t].L}${S[t].T ? '-' + S[t].T : ''}`;
   const nm = t => esc(T[t]?.name ?? t);
 
-  // team identity: muted colors that sit well on black
-  const PAL = ['#D9705F', '#D9A55B', '#8CC7A0', '#7FA8D9', '#A99BE0', '#D98FB5', '#6FC1B8', '#D98B5B', '#A8C97A', '#B9A1D9', '#A3AFBB', '#C9788F'];
+  // team identity: twelve clearly different colors that read on black
+  const PAL = ['#E5534B', '#E2B33C', '#3DB46D', '#4C8DF0', '#9B6BF2', '#F27EC0', '#2FC6D0', '#F08A3C', '#B5D33D', '#F1ECDF', '#7D8799', '#A63D5F'];
   const COL = {}; Object.keys(T).sort((a, b) => a - b).forEach((t, i) => { COL[t] = PAL[i % PAL.length]; });
   const mark = t => `<i class="mark" style="--tc:${COL[t]}" aria-hidden="true"></i>`;
-  const team = t => `<span class="team">${mark(t)}<span>${nm(t)}</span></span>`;
+  const team = t => `<span class="team" data-team="${t}">${mark(t)}<span>${nm(t)}</span></span>`;
 
 
   // ---------- clinching scenarios ----------
@@ -196,7 +196,7 @@
       else if (b === 'in') { txt = 'Clinched a first-round bye'; cls_ = 'gold'; grp = 0; }
       else if (p === 'in') { txt = b === 'out' ? 'Clinched a playoff spot' : 'Clinched, still playing for a bye'; cls_ = 'w'; grp = 1; }
       else if (p === 'almost') { txt = 'All but clinched'; cls_ = 'w'; grp = 1; }
-      else if (p === 'open') { txt = `Alive, ${pct(O[t].playoffs)} to make it`; cls_ = ''; grp = 2; }
+      else if (p === 'open') { txt = `${pct(O[t].playoffs)} to make it`; cls_ = ''; grp = 2; }
       else { txt = 'Eliminated'; cls_ = 'l'; grp = 3; }
       return { t, i, txt, cls_, grp, k: p === 'in' || p === 'almost' ? (b === 'open' ? 1 : f === 'open' ? 2 : null) : p === 'open' ? 0 : null };
     }).sort((x, y) => x.grp - y.grp || base[y.i] - base[x.i] || pf[y.i] - pf[x.i]);
@@ -221,7 +221,7 @@
     box.innerHTML = blocks.join('') || '<p class="dim">Nothing left to decide. Every playoff spot and seed race is settled.</p>';
 
     const left = [...new Set(games.map(g => g.w).concat(openWeeks))].sort((a, b) => a - b);
-    if (left.length) sub.textContent = `Every way ${left.length > 1 ? `Weeks ${left.join(' and ')}` : `Week ${left[0]}`} can go, worked out from the standings. Top ${P} make it and the top 2 get a bye. Ties on record go to total points, same as ESPN.`;
+    if (left.length) sub.textContent = `Top ${P} make it, top 2 get a week off. Ties go to total points.`;
     note.textContent = [
       inProgress ? 'Total points use projected finals for games still being played. A game counts as decided once the trailing team could not catch up even doubling its remaining projection.' : '',
       OW ? `Week ${openWeeks.join(', ')} matchups load with the next update, so every result that week is treated as open. In and Out still hold either way.` : '',
@@ -235,7 +235,7 @@
   const phaseWord = { preview: 'preview', live: 'in progress', final: 'is final', update: 'update' }[M.phase] || '';
   $('issue').textContent = `Week ${shownWeek} ${phaseWord}`;
   $('headline').textContent = N.headline || '';
-  $('stamp').innerHTML = `Updated <b>${esc(M.generated)}</b>. Next update ${esc(M.nextUpdate)}.`;
+  $('stamp').textContent = `Updated ${M.generated}`;
 
   const top = order[0];
   const raceLeader = Object.keys(S).sort((a, b) => S[b].PF - S[a].PF)[0];
@@ -254,7 +254,7 @@
   // ---------- slate ----------
   const prev = (N.previews || {})[MW] || {};
   $('slate-title').textContent = `Week ${MW} ${live ? 'live' : 'slate'}`;
-  $('slate-sub').textContent = live ? 'Live scores. Win odds account for who still has players to go.' : 'ESPN projections for the lineups as they are set now. The win odds are ours.';
+  $('slate-sub').textContent = live ? 'Live scores and win odds.' : 'ESPN projections, our win odds. Trust at your own risk.';
   $('games').innerHTML = D.matchups.map(m => {
     const fav = m.pHome >= 50 ? m.home.t : m.away.t;
     const row = s => `<div class="fx-row ${s.t === fav ? 'fav' : ''}">${team(String(s.t))}<span class="pts">${f1(live ? s.live : s.proj)}</span></div>`;
@@ -269,13 +269,13 @@
 
   // ---------- power rankings ----------
   const blurbs = (N.rankBlurbs || {})[L] || {};
-  $('rank-sub').textContent = `After Week ${L}. Weighted toward how teams are playing right now, so record alone won't save you. Arrows compare to the last rankings.`;
+  $('rank-sub').textContent = `Ranked on recent form. Complaints go to the commissioner (lol).`;
   const maxPts = Math.max(...Object.values(S).flatMap(x => x.weekly.map(w => w.pts)));
   $('ladder').innerHTML = D.rankings.map((r, i) => {
     const t = String(r.id), s = S[t];
     const mv = r.move > 0 ? `<span class="move up">Up ${r.move}</span>` : r.move < 0 ? `<span class="move down">Down ${-r.move}</span>` : `<span class="move">No change</span>`;
     const spark = s.weekly.map(w => `<i class="${w.rank <= 3 ? 'hot' : ''}" style="height:${Math.max(10, w.pts / maxPts * 100)}%" title="Week ${w.w}: ${f1(w.pts)}, ${w.rank} of 12"></i>`).join('');
-    return `<li class="rung" style="--tc:${COL[t]};--i:${i}">
+    return `<li class="rung" data-rung="${t}" style="--tc:${COL[t]};--i:${i}">
       <span class="no" aria-label="Rank ${r.rank}">${r.rank}</span>
       <div class="body"><h3>${mark(t)}${nm(t)}</h3>
         <p class="facts"><span><b>${rec(t)}</b> record</span><span><b>${s.apW}-${s.apL}</b> all-play</span><span><b>${f1(s.l3)}</b> a week, last three</span><span><b>${pct(O[t].playoffs)}</b> playoff odds</span></p>
@@ -321,34 +321,34 @@
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(race, 150); });
 
   // ---------- standings ----------
+  const two = (main, small) => `<span class="two">${main}<small>${small}</small></span>`;
   const cols = [
-    ['Team', t => T[t].name, 'team'], ['Record', t => S[t].W + S[t].T * .5 + S[t].PF / 1e5, 'rec'], ['PF', t => S[t].PF], ['PA', t => S[t].PA],
-    ['All-play', t => S[t].apW, 'ap'], ['Expected wins', t => S[t].expW], ['Luck', t => S[t].luck, 'luck'], ['Streak', t => S[t].streak, 'text'],
-    ['Division', t => T[t].div, 'text'], ['Playoff odds', t => O[t].playoffs, 'pct']];
+    ['Team', t => T[t].name, 'team'], ['Record', t => S[t].W + S[t].T * .5 + S[t].PF / 1e5, 'rec'], ['Points', t => S[t].PF, 'pf'],
+    ['All-play', t => S[t].apW, 'ap'], ['Luck', t => S[t].luck, 'luck'], ['Playoff odds', t => O[t].playoffs, 'pct']];
   let sortBy = 1, dir = -1;
   const cell = (c, t) => {
     const v = c[1](t);
     switch (c[2]) {
-      case 'team': return team(t);
-      case 'rec': return rec(t);
+      case 'team': return two(team(t), `${esc(T[t].div)} division`);
+      case 'rec': return two(rec(t), `${S[t].streak[0] === 'W' ? 'Won' : 'Lost'} ${esc(S[t].streak.slice(1))} straight`);
+      case 'pf': return two(f1(v), `${f1(S[t].PA)} against`);
       case 'ap': return `${S[t].apW}-${S[t].apL}`;
-      case 'luck': return `<span class="${v > .25 ? 'w' : v < -.25 ? 'l' : ''}">${v > 0 ? '+' : ''}${f1(v)}</span>`;
+      case 'luck': return two(`<span class="${v >= 1.5 ? 'w' : v <= -1.5 ? 'l' : ''}">${v > 0 ? '+' : ''}${f1(v)}</span>`, `${f1(S[t].expW)} wins expected`);
       case 'pct': return pct(v);
-      case 'text': return esc(v);
       default: return f1(v);
     }
   };
   function drawStand() {
     const rows = Object.keys(S).sort((a, b) => { const va = cols[sortBy][1](a), vb = cols[sortBy][1](b); return (typeof va === 'string' ? va.localeCompare(vb) : va - vb) * dir; });
     const cutOn = sortBy === 1 && dir < 0;
-    $('stand').innerHTML = `<thead><tr>${cols.map((c, i) => `<th scope="col" ${i === sortBy ? `aria-sort="${dir < 0 ? 'descending' : 'ascending'}"` : ''}><button type="button" data-i="${i}">${c[0]}${i === sortBy ? (dir < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead>
+    $('stand').innerHTML = `<thead><tr>${cols.map((c, i) => `<th scope="col" title="${({ ap: 'Record if you played every team every week', luck: 'Actual wins minus the wins your scores earned' })[c[2]] || 'Sort'}" ${i === sortBy ? `aria-sort="${dir < 0 ? 'descending' : 'ascending'}"` : ''}><button type="button" data-i="${i}">${c[0]}${i === sortBy ? (dir < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead>
       <tbody>${rows.map((t, i) => `<tr class="${cutOn && i === M.playoffTeams - 1 ? 'cut' : ''}">${cols.map(c => `<td>${cell(c, t)}</td>`).join('')}</tr>`).join('')}</tbody>`;
-    $('cutnote').textContent = cutOn ? `The gold line is the playoff cut. Top ${M.playoffTeams} get in, ties broken by points scored.` : 'Sort by record to see the playoff cut.';
+    $('cutnote').textContent = cutOn ? 'Gold line is the playoff cut.' : '';
   }
   $('stand').addEventListener('click', e => {
     const b = e.target.closest('button[data-i]'); if (!b) return;
     const i = +b.dataset.i;
-    if (i === sortBy) dir = -dir; else { sortBy = i; dir = cols[i][2] === 'text' || cols[i][2] === 'team' ? 1 : -1; }
+    if (i === sortBy) dir = -dir; else { sortBy = i; dir = cols[i][2] === 'team' ? 1 : -1; }
     drawStand();
   });
   drawStand();
@@ -392,24 +392,24 @@
   // ---------- manager report ----------
   const wst = mgr[0], nb = S[wst].blown.length;
   $('worst').innerHTML = `<svg viewBox="0 0 48 60" aria-hidden="true"><rect x="4" y="2" width="3" height="56" rx="1.5" fill="var(--faint)"/><path d="M7 4 L44 8 L36 19 L44 30 L7 32 Z" fill="var(--gold)"/></svg>
-    <div><p class="kicker">Flag on the play. Worst manager in the league.</p><h3>${nm(wst)}</h3>
-    <p><b>${nb} blown win${nb === 1 ? '' : 's'}</b>, in Week${nb === 1 ? '' : 's'} ${S[wst].blown.join(', ')}. With the best lineup every week this team would be <b>${S[wst].W + nb}-${S[wst].L - nb}</b> instead of ${rec(wst)}.</p></div>`;
+    <div><h3>${nm(wst)}</h3>
+    <p>Flag on the play: worst manager in the league. <b>${nb} blown win${nb === 1 ? '' : 's'}</b>, in Week${nb === 1 ? '' : 's'} ${S[wst].blown.join(', ')}. With the best lineup every week this team would be <b>${S[wst].W + nb}-${S[wst].L - nb}</b> instead of ${rec(wst)}.</p></div>`;
   const maxLeft = Math.max(...Object.values(S).map(s => s.left));
   const effs = Object.values(S).map(s => s.eff);
   $('benchbars').innerHTML = `<h3>Points left on the bench</h3>` + Object.keys(S).sort((a, b) => S[b].left - S[a].left).map(t =>
     `<div class="brow">${team(t)}<span class="track"><i style="width:${S[t].left / maxLeft * 100}%;background:${COL[t]}"></i></span><span class="v"><b>${f1(S[t].left)}</b> left${S[t].blown.length ? `, <span class="l">${S[t].blown.length} blown</span>` : ''}</span></div>`).join('') +
-    `<p class="key">Lineup efficiency is points scored divided by the best possible. Best in the league: ${f1(Math.max(...effs))}%. Worst: ${f1(Math.min(...effs))}%.</p>`;
+    `<p class="key">The best lineup setter scores ${f1(Math.max(...effs))}% of their possible points. The worst scores ${f1(Math.min(...effs))}%.</p>`;
 
   // ---------- playoffs ----------
   const B = D.bracket, sd = B.seeds;
-  $('po-sub').textContent = `Our best guess at the bracket if the rest of the season goes the way the simulation expects. Top ${M.playoffTeams} get in, and the top 2 skip the first round.`;
+  $('po-sub').textContent = `Projected bracket. Top 2 skip the first round.`;
   const slot = (seed, t) => `<div class="slot"><span class="sd">${seed}</span>${team(t)}<span class="p">${pct(O[t].playoffs)}</span></div>`;
   const tbd = txt => `<div class="slot"><span class="sd"></span><span class="tbd">${txt}</span><span></span></div>`;
   $('bracket').innerHTML = `
     <div class="round"><h4>Quarterfinals</h4><div class="tie">${slot(4, sd[3])}${slot(5, sd[4])}</div><div class="tie">${slot(3, sd[2])}${slot(6, sd[5])}</div></div>
     <div class="round"><h4>Semifinals</h4><div class="tie">${slot(1, sd[0])}${tbd('Winner of 4 vs 5')}</div><div class="tie">${slot(2, sd[1])}${tbd('Winner of 3 vs 6')}</div></div>
     <div class="round"><h4>Championship</h4><div class="tie">${tbd('Semifinal winner')}${tbd('Semifinal winner')}</div></div>`;
-  $('bubble').innerHTML = `First team out is ${nm(B.firstOut)}, at ${pct(O[B.firstOut].playoffs)}. The percentage beside each team is its playoff odds.`;
+  $('bubble').innerHTML = `First team out: ${nm(B.firstOut)}, with a ${pct(O[B.firstOut].playoffs)} shot.`;
   $('oddsbars').innerHTML = `<h3>Playoff and bye odds</h3>` + Object.keys(O).sort((a, b) => O[b].playoffs - O[a].playoffs || O[b].bye - O[a].bye).map(t =>
     `<div class="brow">${team(t)}<span class="track"><i style="width:${O[t].playoffs}%;background:color-mix(in srgb, ${COL[t]} 40%, transparent)"></i><i style="width:${O[t].bye}%;background:${COL[t]}"></i></span><span class="v"><b>${pct(O[t].playoffs)}</b> in, ${pct(O[t].bye)} bye</span></div>`).join('') +
     `<p class="key"><span><i style="background:var(--paper)"></i>Bye odds</span><span><i style="background:color-mix(in srgb, var(--paper) 40%, transparent)"></i>Playoff odds</span></p>`;

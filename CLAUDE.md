@@ -14,3 +14,5 @@ Static site with power rankings, matchups, awards and playoff odds for the Sunda
 - Data refreshes Thursday, Friday, Monday and Tuesday mornings, and only `data.js` changes. Pull before editing so you have the latest.
 - `index.html` loads CSS and JS with a `?v=` number. Bump it when those files change so browsers don't serve old copies.
 - Don't commit or push unless Matt asks.
+
+`assets/shell.js` and `assets/shell.css` add the sidebar, home overview, team panel and playoff paths on top of `app.js` and `style.css`.
